@@ -10,7 +10,7 @@ YELL:8 santayell1 -32,-16
 VANISH:0 santavanish0 -32,-16
 VANISH:20 santavanish1 -32,-16
 VANISH:26 santavanish2 -32,-16
-DROP:0 empty 0, 0
+DROP:0 empty 0,0
 
 |START:0|
 set self follow santasleigh0
@@ -56,6 +56,10 @@ set self y self.cy + self.offy
 set self x self.cx
 set self y self.cy
 set self state YELL
+create say0 santasays self.x - 512 self.y - self.h
+set santasays message "ILL GET YOU RED PANTS MAN  ^IF ITS THE LAST THING I EVER DO"
+set santasays back backgroundsayR0
+
 
 |YELL:16|
 if self.counter == 10
@@ -70,10 +74,7 @@ exec applyGrav
 |VANISH:32|
 set self state DROP
 set self frame 0
-
-|DROP:0|
-create goldcoinsanta0 goldcoinsanta self.x self.y
-|DROP:1|
+create goldcoingsanta0 goldcoinsanta self.x self.y - self.h
 
 |DROP:30|
 exec releaseFocus
