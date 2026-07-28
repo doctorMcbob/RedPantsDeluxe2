@@ -14,7 +14,7 @@ set self state WAIT
 set self orig_y self.y
 
 |WAIT:0|
-if inv0.gcdragon
+if inv0.gcsanta
    set self state COIN
    set self y self.y - 256
 endif
