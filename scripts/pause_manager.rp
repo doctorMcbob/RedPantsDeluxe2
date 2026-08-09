@@ -7,7 +7,7 @@ WAIT:0 empty 0,0
 set self state LOOK
 
 |LOOK:0|
-if isframem MAIN
+if isframe MAIN
    set self _input_name PLAYER1
    if START_DOWN in inpEVENTS
       exec pause

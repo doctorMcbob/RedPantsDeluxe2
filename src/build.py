@@ -10,6 +10,7 @@ from src.lib import BOXES
 from src import sprites
 from src import sounds
 
+from pprint import pprint
 from pathlib import Path
 import subprocess
 from pydub import AudioSegment
@@ -153,6 +154,8 @@ VERBS = {
 UNIQUE_FLOATS = []
 UNIQUE_STRINGS = []
 STRING_INDEXERS = {}
+
+endif_expected_locations = set()
 
 def build(no_make=False, make_only=False, buffer=4000, no_img=False, no_audio=False):
     global ACTOR_BUFFER_SIZE, WORLD_ACTOR_SIZE
@@ -578,7 +581,7 @@ void scripts_load() {
             scriptmaps.append(frame)
             scriptmaps.append(current_key)
 
-            for statement in SCRIPTS[scriptMap][key]:
+            for s_idx, statement in enumerate(SCRIPTS[scriptMap][key]):
                 if not statement: continue
                 verb = statement[0]
                 if verb.startswith("#"): continue
@@ -586,6 +589,90 @@ void scripts_load() {
                     print("Lost verb: ", verb)
                     print(scriptMap, key, statement)
                     continue
+
+                if verb == "if":
+                    this_if_index = len(scripts)
+                    nest = 1
+                    check_idx = s_idx
+                    invalid = False
+                    tokens = 0
+
+                    # count the tokens in this if statement...
+                    for token in statement[1:]:
+                        if token in LITERAL_KEYWORDS:
+                            tokens += 1
+                        elif "." in token:
+                            try:
+                                # thats not dot notation... thats a float!!
+                                float(token)
+                                tokens += 2
+                            except ValueError:
+                                dot_seperated = token.split(".")
+                                while dot_seperated:
+                                    t = dot_seperated.pop(0)
+                                    tokens += 2
+                                    if dot_seperated:
+                                        tokens += 1
+                        else:
+                            tokens += 2
+                    # plus ONE for the token were about to add.. should this be two? idk...
+                    tokens += 1
+                    # one for end of statement signifier...
+                    tokens += 1
+
+                    while nest:
+                        check_idx += 1
+                        if len(SCRIPTS[scriptMap][key]) <= check_idx:
+                            print(f"Bad if statement in {scriptMap}[{key}]:", statement)
+                            print(len(SCRIPTS[scriptMap][key]), check_idx, nest)
+                            pprint(SCRIPTS[scriptMap][key])
+                            invalid = True
+                            input("ack >")
+                            break
+                        check_statement = SCRIPTS[scriptMap][key][check_idx]
+                        if not check_statement: continue
+                        check_verb = check_statement[0]
+                        if check_verb.startswith("#"): continue
+                        if check_verb not in VERBS: continue
+                        if check_verb == "endif": nest -= 1
+                        if check_verb == "if":
+                            nest += 1
+                            # for the integer to be added on processing !!
+                            tokens += 2
+                        # one for the verb...
+
+                        tokens += 1
+                        # count the tokens in the statement...
+                        for token in check_statement[1:]:
+                            if token in LITERAL_KEYWORDS:
+                                tokens += 1
+                            elif "." in token:
+                                try:
+                                    # thats not dot notation... thats a float!!
+                                    float(token)
+                                    tokens += 2
+                                except ValueError:
+                                    dot_seperated = token.split(".")
+                                    while dot_seperated:
+                                        t = dot_seperated.pop(0)
+                                        tokens += 2
+                                        if dot_seperated:
+                                            tokens += 1
+                            else:
+                                tokens += 2
+                        # one more for the end of statement signifier...
+                        tokens += 1
+                    if invalid: continue
+                    end_of_this_if = this_if_index + tokens
+                    endif_expected_locations.add(end_of_this_if)
+                    statement.append(end_of_this_if)
+                elif verb == "endif":
+                    endif_location = len(scripts)
+                    if endif_location not in endif_expected_locations:
+                        print("ERROR, ENDIF FALSELY ACCOUNTED FOR IN LOCATIONS")
+                        print(endif_location)
+                        print(f"{scriptMap}[{key}]")
+                        input("ack >")
                 scripts.append(VERBS[verb])
                 for token in statement[1:]:
                     if token in OPERATORS:

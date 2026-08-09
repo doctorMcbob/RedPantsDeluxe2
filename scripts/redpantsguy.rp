@@ -278,11 +278,11 @@ if self.x_vel != 0
    if self.state == JUMPSQUAT
       if self.direction == 1 and inpLEFT
       	 set self state FLIPSQUAT
-	 set self frame 0
+          set self frame 0
       endif
       if self.direction == -1 and inpRIGHT
       	 set self state FLIPSQUAT
-	 set self frame 0
+	       set self frame 0
       endif
    endif
    exec checkAir

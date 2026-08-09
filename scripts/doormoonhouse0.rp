@@ -43,5 +43,4 @@ if self.door_key
       endif
    endif
 endif
-endif
 

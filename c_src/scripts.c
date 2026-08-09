@@ -2033,7 +2033,7 @@ int resolve_script(int scriptIdx, Actor *self, Actor *related, World *world,
   int m = get_benchmark_mode();
   switch_benchmark_mode(INTERPERETER_MODE);
   int executionPointer = scriptIdx;
-  int ifNested = 0;
+
   while (SCRIPTS[executionPointer] != -2000) {
     if (eject > 0 && eject <= executionPointer) {
       switch_benchmark_mode(m);
@@ -2046,35 +2046,6 @@ int resolve_script(int scriptIdx, Actor *self, Actor *related, World *world,
       print_statement(executionPointer);
     }
     int verb = SCRIPTS[executionPointer];
-    if (ifNested) {
-      if (verb == IF)
-        ifNested++;
-      if (verb == ENDIF)
-        ifNested--;
-      while (SCRIPTS[++executionPointer] != -1000) {
-        if ( // special cases, dont have data to increment over
-            SCRIPTS[executionPointer] != DOT &&
-            SCRIPTS[executionPointer] != NONE &&
-            SCRIPTS[executionPointer] != QRAND &&
-            SCRIPTS[executionPointer] != QWORLD &&
-            SCRIPTS[executionPointer] != QCOLLIDE &&
-            SCRIPTS[executionPointer] != QSTICKS &&
-            SCRIPTS[executionPointer] != QSONG &&
-            SCRIPTS[executionPointer] != INP_A &&
-            SCRIPTS[executionPointer] != INP_B &&
-            SCRIPTS[executionPointer] != INP_X &&
-            SCRIPTS[executionPointer] != INP_Y &&
-            SCRIPTS[executionPointer] != INP_START &&
-            SCRIPTS[executionPointer] != INP_LEFT &&
-            SCRIPTS[executionPointer] != INP_RIGHT &&
-            SCRIPTS[executionPointer] != INP_UP &&
-            SCRIPTS[executionPointer] != INP_DOWN &&
-            SCRIPTS[executionPointer] != INP_EVENTS)
-          executionPointer++;
-      }
-      executionPointer++;
-      continue;
-    }
     _clear();
     clear_float_buffer();
     // for each statement in script
@@ -2785,8 +2756,16 @@ int resolve_script(int scriptIdx, Actor *self, Actor *related, World *world,
     case IF: {
       int conditionalType = PARAMS[0];
       int conditionalValue = PARAMS[1];
+      int jumptoType = PARAMS[2];
+      int jumptoValue = PARAMS[3];
 
       int conditional = 0;
+      if (jumptoType != INT) {
+	printf("Actor %s error: ", get_string(self->name));
+	print_statement(statement);
+	printf("Wrong type for jumpto... potentially a compiler error?\n");
+	break;
+      }
       switch (conditionalType) {
       case INT: {
         if (conditionalValue != 0)
@@ -2809,9 +2788,10 @@ int resolve_script(int scriptIdx, Actor *self, Actor *related, World *world,
         break;
       }
       }
-      if (!conditional)
-        ifNested = 1;
-
+      if (!conditional) {
+	// *gulp*
+	executionPointer = jumptoValue;
+      }
       break;
     }
     case EXEC: {

@@ -14,4 +14,4 @@ if self.frame_name
    view self.frame_name redpantshouse0
    set self respawnx self.x
    set self respawny self.y
-
+endif

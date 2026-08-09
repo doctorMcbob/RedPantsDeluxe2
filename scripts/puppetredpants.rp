@@ -257,9 +257,8 @@ if self.x_vel != 0
    exec checkCrouch
    exec checkJump
    if RAND? and RAND?
-      	 set self state FLIPSQUAT
-	 set self frame 0
-      endif
+      set self state FLIPSQUAT
+	   set self frame 0
    endif
    exec checkAir
    exec applyGrav
