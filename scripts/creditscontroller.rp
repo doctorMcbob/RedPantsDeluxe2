@@ -1,0 +1,45 @@
+MGMT|0,0,0,0|False|
+START:0 empty 0,0
+REDPANTSMAN:0 empty 0,0
+GOOSEBALL:0 empty 0,0
+PIGGY:0 empty 0,0
+
+|START:0|
+set self state REDPANTSMAN
+set self frame 0
+create say640 creditstitlecard self.x self.y
+set creditstitlecard message "THANK YOU FOR^^^^PLAYING RED PANTS"
+set creditstitlecard timer -1
+create say320 starring_redpantsman self.x self.y + 256
+set starring_redpantsman message "STARRING^^RED PANTS MAN"
+set starring_redpantsman timer 230
+
+|REDPANTSMAN:15|
+set puppetredpantsforcredits0 state EMPTY
+
+|REDPANTSMAN:16|
+
+|REDPANTSMAN:300|
+create say320 featuring_gooseball self.x self.y + 256
+set featuring_gooseball message "AND YOUR FAVORITE LITTLE GUY^^THE GOOSEBALL"
+set featuring_gooseball timer 230
+set self state GOOSEBALL
+set self frame 0
+
+|GOOSEBALL:15|
+set gooseballforcredits0 state EMPTY
+
+|GOOSEBALL:16|
+
+|GOOSEBALL:300|
+create say320 featuring_piggy self.x self.y + 256
+set featuring_piggy message "AND FROM THE PLAINS BY THE CITY^^THE ANNOYING LITTLE PIGGY"
+set featuring_piggy timer 230
+set self state PIGGY
+set self frame 0
+
+|PIGGY:15|
+set pigmanforcredits0 state STAND
+
+|PIGGY:16|
+
